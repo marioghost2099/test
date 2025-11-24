@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,300;0,600;0,700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      font-family: 'Libre Franklin', sans-serif;
+    }
+
+    #headline, #subline {
+      font-family: 'Libre Franklin', sans-serif;
+      font-weight: 300;          /* Book */
+      font-stretch: condensed;   /* Condensed feel */
+      color: #ffffff;
+      letter-spacing: 0.08em;
+    }
+
+    #headline {
+      font-size: 2.2vw;
+      text-transform: uppercase;
+      margin-bottom: 1vw;
+    }
+
+    #timer {
+      font-family: 'Libre Franklin', sans-serif;
+      font-weight: 600;          /* Demi */
+      color: #ff0000;
+      font-size: 9vw;
+      letter-spacing: 0.12em;
+    }
+
+    #subline {
+      font-size: 1.6vw;
+      margin-top: 1vw;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div style="text-align:center; padding:3vw;">
+    <div id="headline">Bonus points drop at 2pm</div>
+    <div id="timer">06:00:00</div>
+    <div id="subline">Earn extra loyalty points on every spend from 2pm</div>
+  </div>
+
+  <script>
+    // Target is always the NEXT 2pm in New York (today or tomorrow)
+    var TARGET_HOUR = 14;
+    var TARGET_MINUTE = 0;
+
+    function getNYTime() {
+      // "Fake" a Date that reflects New York local time
+      return new Date(
+        new Date().toLocaleString("en-US", { timeZone: "America/New_York" })
+      );
+    }
+
+    function getNextNYTarget() {
+      var nowNY = getNYTime();
+      // Start from "now in NY"
+      var target = new Date(nowNY.getTime());
+      // Set that Date to 14:00 NY time (same day first)
+      target.setHours(TARGET_HOUR, TARGET_MINUTE, 0, 0);
+
+      // If we've already passed today's 14:00 NY, jump to tomorrow 14:00 NY
+      if (target.getTime() <= nowNY.getTime()) {
+        target.setDate(target.getDate() + 1);
+        target.setHours(TARGET_HOUR, TARGET_MINUTE, 0, 0);
+      }
+
+      return target;
+    }
+
+    var targetNY = getNextNYTarget();
+    var timerEl = document.getElementById('timer');
+    var headlineEl = document.getElementById('headline');
+    var sublineEl = document.getElementById('subline');
+
+    function twoDigits(n) {
+      return (n < 10 ? "0" : "") + n;
+    }
+
+    function updateCountdown() {
+      var nowNY = getNYTime();
+      var diff = Math.floor((targetNY.getTime() - nowNY.getTime()) / 1000); // seconds
+
+      if (diff <= 0) {
+        timerEl.textContent = "00:00:00";
+        headlineEl.textContent = "Bonus points are live";
+        headlineEl.style.color = "#ff0000";
+        sublineEl.textContent = "Earn extra loyalty points on every spend now";
+        return;
+      }
+
+      var hours   = Math.floor(diff / 3600);
+      var minutes = Math.floor((diff % 3600) / 60);
+      var seconds = diff % 60;
+
+      timerEl.textContent =
+        twoDigits(hours) + ":" +
+        twoDigits(minutes) + ":" +
+        twoDigits(seconds);
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+
+</body>
+</html>
